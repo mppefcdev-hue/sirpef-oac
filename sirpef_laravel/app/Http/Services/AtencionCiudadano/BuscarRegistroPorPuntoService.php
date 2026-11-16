@@ -84,10 +84,12 @@ class BuscarRegistroPorPuntoService
                 'diagnostico'           => $pago->diagnostico ?? null,
                 'proveedor'             => $proveedor?->nombre ?? null,
                 'rif_proveedor'         => $proveedor?->cedula_rif ?? null,
-                'saldo_deudor'          => $pago->saldo_deudor ?? null,
-                'saldo_acreedor'        => $pago->saldo_acreedor ?? null,
-                'fecha_pago_financiero' => $pago->fecha_pago_financiero ?? null,
-                'bitacoras'             => $bitacoras,
+                'saldo_deudor'              => $pago->saldo_deudor ?? null,
+                'saldo_acreedor'            => $pago->saldo_acreedor ?? null,
+                'fecha_pago_financiero'     => $pago->fecha_pago_financiero ?? null,
+                'nro_referencia_financiero' => $pago->nro_referencia_financiero ?? null,
+                'nro_referencia_pago'       => $pago->nro_referencia_financiero ?? null,
+                'bitacoras'                 => $bitacoras,
             ]
         ], 200);
     }

@@ -22,6 +22,7 @@ class Pago extends Model
         'monto',
         'descripcion',
         'fecha_pago_financiero',
+        'nro_referencia_financiero',
         'saldo_deudor',
         'saldo_acreedor',
         'cuota_compromiso_disponible',
@@ -38,6 +39,7 @@ class Pago extends Model
         'nro_factura',
         'factura_pendiente',
         'tiene_factura',
+        'nro_referencia_pago',
     ];
 
     public function getBeneficiarioAttribute(): ?string
@@ -116,6 +118,11 @@ class Pago extends Model
             return true;
         }
         return false;
+    }
+
+    public function getNroReferenciaPagoAttribute(): ?string
+    {
+        return $this->nro_referencia_financiero;
     }
 
     /**

@@ -64,6 +64,14 @@ class ShowCasosService {
                     'nombre' => $pago->estatus->nombre,
                 ] : null,
                 'estatus_pago_id' => $pago->estatus_pago_id ?? null,
+                'tipo_pago_id' => $pago->tipo_pago_id ?? null,
+                'tipo_pago' => $pago?->tipoPago ? [
+                    'id' => $pago->tipoPago->id,
+                    'nombre' => $pago->tipoPago->nombre,
+                ] : null,
+                'fecha_pago_financiero' => $pago->fecha_pago_financiero ?? null,
+                'nro_referencia_financiero' => $pago->nro_referencia_financiero ?? null,
+                'nro_referencia_pago' => $pago->nro_referencia_financiero ?? null,
 
                 // Información de tipo de caso
                 'tipo_caso' => [

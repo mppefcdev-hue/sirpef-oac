@@ -103,7 +103,9 @@ export default (punto: any) => {
         const formData = new FormData();
 
         formData.append('tipo_pago_id', UserInfo.value.tipo_pago);
-        formData.append('nro_referencia_pago', UserInfo.value.nro_referencia_pago);
+        formData.append('nro_referencia_pago', UserInfo.value.nro_referencia_pago || '');
+        formData.append('nro_referencia_financiero', UserInfo.value.nro_referencia_pago || '');
+        formData.append('fecha_pago_financiero', UserInfo.value.fecha_pago_financiero || '');
         formData.append('proveedor', UserInfo.value.proveedor);
         formData.append('rif_proveedor', UserInfo.value.rif_proveedor);
         formData.append('contacto', UserInfo.value.contacto ? UserInfo.value.contacto.toString().trim() : '');
@@ -309,7 +311,7 @@ export default (punto: any) => {
 
             UserInfo.value = {
                 tipo_pago: data.tipo_pago_id || '',
-                nro_referencia_pago: data.nro_referencia_pago || '',
+                nro_referencia_pago: data.nro_referencia_pago || data.nro_referencia_financiero || '',
                 proveedor: data.proveedores?.[0]?.nombre || '',
                 contacto: data.proveedores?.[0]?.telefono || data.contacto || data.telefono || '',
                 rif_proveedor: data.proveedores?.[0]?.cedula_rif || '',

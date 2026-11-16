@@ -111,6 +111,10 @@ const verDetallesPago = (row: any) => {
     || row.telefono 
     || 'Sin teléfono';
 
+  const nroRef = row.nro_referencia_financiero || row.nro_referencia_pago;
+  const fechaFinanciero = row.fecha_pago_financiero;
+  const esFinanciero = (row.tipo_pago?.nombre || row.tipoPago?.nombre || '').toLowerCase().includes('financier') || row.tipo_pago_id === 1;
+
   Swal.fire({
     title: `Detalles del Pago #${row.id}`,
     html: `
@@ -132,6 +136,8 @@ const verDetallesPago = (row: any) => {
         <p><strong>Saldo Facturado (Acreedor):</strong> <span class="text-emerald-700 font-semibold">Bs. ${formatCurrency(row.saldo_acreedor)}</span></p>
         <p><strong>Saldo Deudor:</strong> <span class="${saldoDeudor > 0 ? 'text-red-600 font-bold' : 'text-gray-600'}">Bs. ${formatCurrency(saldoDeudor)}</span></p>
         <p><strong>Tipo de Pago:</strong> <span class="capitalize font-semibold">${tipoPago}</span></p>
+        ${(esFinanciero || nroRef) ? `<p><strong>Nro. Referencia Financiero:</strong> <span class="font-semibold text-gray-800">${nroRef || 'N/A'}</span></p>` : ''}
+        ${(esFinanciero || fechaFinanciero) ? `<p><strong>Fecha Pago Financiero:</strong> <span class="font-semibold text-gray-800">${fechaFinanciero || 'N/A'}</span></p>` : ''}
         <p><strong>Estatus:</strong> <span class="${row.estatus_pago_id === 1 ? 'text-green-600' : 'text-orange-500'} font-bold">${estatusNombre}</span></p>
         <p class="border-t pt-2"><strong>Bitácora de Contactos:</strong> ${
           row.bitacoras && row.bitacoras.length > 0 
@@ -221,6 +227,7 @@ const exportToCSV = async () => {
       'Tipo de Pago',
       'Estatus',
       'Punto de Cuenta',
+      'Nro. Referencia Financiero',
       'Fecha Pago Financiero',
       'Descripcion'
     ];
@@ -262,6 +269,7 @@ const exportToCSV = async () => {
         tipo,
         estatus,
         puntoCuenta,
+        pago.nro_referencia_financiero || pago.nro_referencia_pago || 'N/A',
         pago.fecha_pago_financiero || 'N/A',
         pago.descripcion ? pago.descripcion.replace(/(\r\n|\n|\r)/gm, " ") : 'Sin descripción'
       ];
@@ -566,6 +574,9 @@ const exportToCSV = async () => {
                   >
                     {{ row.tipo_pago?.nombre || row.tipoPago?.nombre || (row.tipo_pago_id === 1 ? 'Financiero' : 'Normal') }}
                   </span>
+                  <div v-if="row.nro_referencia_financiero || row.nro_referencia_pago" class="text-[10px] text-gray-500 font-normal mt-0.5">
+                    Ref: {{ row.nro_referencia_financiero || row.nro_referencia_pago }}
+                  </div>
                 </div>
               </td>
 

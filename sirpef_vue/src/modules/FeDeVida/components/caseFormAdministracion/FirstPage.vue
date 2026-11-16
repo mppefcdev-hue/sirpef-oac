@@ -22,7 +22,7 @@ import { computed } from 'vue';
 
 const tipoPagoNombre = computed(() => {
   if (!props.values.tipo_pago) return '';
-  const pago = pagos.value.find((p: any) => p.id === props.values.tipo_pago);
+  const pago = pagos.value.find((p: any) => p.id == props.values.tipo_pago);
   return pago ? pago.nombre.toLowerCase() : '';
 });
 
