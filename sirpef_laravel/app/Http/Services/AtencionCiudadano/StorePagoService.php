@@ -59,17 +59,18 @@ class StorePagoService
 
                 // 2. Crear el registro principal del Pago
                 $pago = Pago::create([
-                    'orden_pago'           => $request->orden_pago,
-                    'fecha_orden_pago'     => $request->fecha_orden_pago,
-                    'monto'                => $monto,
-                    'descripcion'          => $descripcion,
-                    'fecha_pago_financiero'=> $request->fecha_pago_financiero,
-                    'saldo_deudor'         => $saldoDeudor,
-                    'saldo_acreedor'       => $saldoAcreedor,
+                    'orden_pago'                => $request->orden_pago,
+                    'fecha_orden_pago'          => $request->fecha_orden_pago,
+                    'monto'                     => $monto,
+                    'descripcion'               => $descripcion,
+                    'fecha_pago_financiero'     => $request->fecha_pago_financiero,
+                    'nro_referencia_financiero' => $request->nro_referencia_financiero ?? $request->nro_referencia_pago,
+                    'saldo_deudor'              => $saldoDeudor,
+                    'saldo_acreedor'            => $saldoAcreedor,
                     'cuota_compromiso_disponible' => $request->cuota_compromiso ?? 0,
-                    'estatus_pago_id'      => $request->estatus_pago_id,
-                    'tipo_pago_id'         => $request->tipo_pago_id,
-                    'registro_id'          => $registroId,
+                    'estatus_pago_id'           => $request->estatus_pago_id,
+                    'tipo_pago_id'              => $request->tipo_pago_id,
+                    'registro_id'               => $registroId,
                 ]);
 
                 // 3. Procesar Proveedores
@@ -232,16 +233,17 @@ class StorePagoService
                 }
 
                 $pago->update([
-                    'orden_pago'           => $request->orden_pago ?? $pago->orden_pago,
-                    'fecha_orden_pago'     => $request->fecha_orden_pago ?? $pago->fecha_orden_pago,
-                    'monto'                => $monto,
-                    'descripcion'          => $descripcion,
-                    'fecha_pago_financiero'=> $request->fecha_pago_financiero ?? $pago->fecha_pago_financiero,
-                    'saldo_deudor'         => $saldoDeudor,
-                    'saldo_acreedor'       => $saldoAcreedor,
+                    'orden_pago'                => $request->orden_pago ?? $pago->orden_pago,
+                    'fecha_orden_pago'          => $request->fecha_orden_pago ?? $pago->fecha_orden_pago,
+                    'monto'                     => $monto,
+                    'descripcion'               => $descripcion,
+                    'fecha_pago_financiero'     => $request->fecha_pago_financiero ?? $pago->fecha_pago_financiero,
+                    'nro_referencia_financiero' => $request->nro_referencia_financiero ?? $request->nro_referencia_pago ?? $pago->nro_referencia_financiero,
+                    'saldo_deudor'              => $saldoDeudor,
+                    'saldo_acreedor'            => $saldoAcreedor,
                     'cuota_compromiso_disponible' => $request->cuota_compromiso ?? $pago->cuota_compromiso_disponible,
-                    'estatus_pago_id'      => $request->estatus_pago_id ?? $pago->estatus_pago_id,
-                    'tipo_pago_id'         => $request->tipo_pago_id ?? $pago->tipo_pago_id,
+                    'estatus_pago_id'           => $request->estatus_pago_id ?? $pago->estatus_pago_id,
+                    'tipo_pago_id'              => $request->tipo_pago_id ?? $pago->tipo_pago_id,
                 ]);
 
                 // Actualizar proveedores si vienen en la petición

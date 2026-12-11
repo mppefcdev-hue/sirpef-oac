@@ -67,27 +67,27 @@
       </thead>
       <tbody>
         <tr v-for="(item, index) in (data.tabla?.proveedores || [])" :key="index" class="h-12 text-center align-middle">
-          <td v-if="index === 0" :rowspan="data.tabla?.proveedores?.length" class="border border-gray-400 p-1">{{
+          <td v-if="index === 0" :rowspan="data.tabla?.proveedores?.length" class="border border-gray-400 p-1 break-words">{{
             data.tabla?.pto_cta }}</td>
           <td v-if="index === 0" :rowspan="data.tabla?.proveedores?.length" class="border border-gray-400 p-1">{{
             formatDisplayDate(data.tabla?.fecha) }}</td>
-          <td v-if="index === 0" :rowspan="data.tabla?.proveedores?.length" class="border border-gray-400 p-1">{{
+          <td v-if="index === 0" :rowspan="data.tabla?.proveedores?.length" class="border border-gray-400 p-1 break-words">{{
             data.tabla?.solicitante }}</td>
-          <td v-if="index === 0" :rowspan="data.tabla?.proveedores?.length" class="border border-gray-400 p-1">{{
+          <td v-if="index === 0" :rowspan="data.tabla?.proveedores?.length" class="border border-gray-400 p-1 break-words">{{
             data.tabla?.cedula }}</td>
-          <td class="border border-gray-400 p-1 font-bold">{{ formatCurrency(item.monto) }}</td>
-          <td class="border border-gray-400 p-1 text-left">{{ item.nombre }}</td>
-          <td class="border border-gray-400 p-1">{{ item.cedula_rif }}</td>
+          <td class="border border-gray-400 p-1 font-bold break-words">{{ formatCurrency(item.monto) }}</td>
+          <td class="border border-gray-400 p-1 text-left break-words">{{ formatProveedorInfo(item) }}</td>
+          <td class="border border-gray-400 p-1 break-words">{{ item.cedula_rif || item.rif }}</td>
         </tr>
         <!-- Fallback if no suppliers array exists -->
         <tr v-if="(!data.tabla?.proveedores || data.tabla?.proveedores.length === 0)"
           class="h-16 text-center align-middle">
-          <td class="border border-gray-400 p-1">{{ data.tabla?.pto_cta }}</td>
+          <td class="border border-gray-400 p-1 break-words">{{ data.tabla?.pto_cta }}</td>
           <td class="border border-gray-400 p-1">{{ formatDisplayDate(data.tabla?.fecha) }}</td>
-          <td class="border border-gray-400 p-1">{{ data.tabla?.solicitante }}</td>
-          <td class="border border-gray-400 p-1">{{ data.tabla?.cedula }}</td>
-          <td class="border border-gray-400 p-1 font-bold">{{ formatCurrency(data.tabla?.monto) }}</td>
-          <td class="border border-gray-400 p-1">{{ data.tabla?.proveedor }}</td>
+          <td class="border border-gray-400 p-1 break-words">{{ data.tabla?.solicitante }}</td>
+          <td class="border border-gray-400 p-1 break-words">{{ data.tabla?.cedula }}</td>
+          <td class="border border-gray-400 p-1 font-bold break-words">{{ formatCurrency(data.tabla?.monto) }}</td>
+          <td class="border border-gray-400 p-1 text-left break-words">{{ formatProveedorInfo({ nombre: data.tabla?.proveedor, banco: data.tabla?.banco, numero_cuenta: data.tabla?.numero_cuenta }) }}</td>
           <td class="border border-gray-400 p-1"></td>
         </tr>
         <tr class="h-10 text-center align-middle">
@@ -150,6 +150,13 @@ const formatDisplayDate = (dateStr) => {
   const [year, month, day] = dateStr.split('-');
   if (!year || !month || !day) return dateStr;
   return `${day}/${month}/${year}`;
+};
+
+const formatProveedorInfo = (item) => {
+  return [item?.nombre, item?.banco, item?.numero_cuenta]
+    .map((val) => (val ? String(val).trim() : ''))
+    .filter(Boolean)
+    .join(' - ');
 };
 
 const formatCurrency = (value) => {

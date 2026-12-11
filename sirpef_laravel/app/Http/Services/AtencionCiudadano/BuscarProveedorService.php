@@ -37,9 +37,11 @@ class BuscarProveedorService
             'success' => true,
             'exists'  => true,
             'data'    => [
-                'id'         => $proveedor->id,
-                'nombre'     => $proveedor->nombre,
-                'cedula_rif' => $proveedor->cedula_rif,
+                'id'            => $proveedor->id,
+                'nombre'        => $proveedor->nombre,
+                'cedula_rif'    => $proveedor->cedula_rif,
+                'banco'         => $proveedor->banco,
+                'numero_cuenta' => $proveedor->numero_cuenta,
                 // Agrega aquí otros campos que necesites autorrellenar
             ]
         ], 200);

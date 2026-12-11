@@ -27,7 +27,7 @@ class CreateMemoService
     })
     ->with([
         'puntoCuenta.memorandum.proveedores' => function($query) {
-            $query->withPivot('monto_relacionado');
+            $query->withPivot('monto_relacionado', 'banco', 'numero_cuenta');
         }, 
 
     ])
@@ -73,7 +73,9 @@ class CreateMemoService
                     return [
                         'nombre' => $p->nombre,
                         'monto' => (float) ($p->pivot->monto_relacionado ?? 0),
-                        'cedula_rif' => $p->cedula_rif
+                        'cedula_rif' => $p->cedula_rif,
+                        'banco' => $p->pivot->banco ?? $p->banco ?? '',
+                        'numero_cuenta' => $p->pivot->numero_cuenta ?? $p->numero_cuenta ?? '',
                     ];
                 }),
                 'monto_total' => $montoTotal,
@@ -90,7 +92,9 @@ class CreateMemoService
                         return [
                             'nombre' => $p->nombre,
                             'monto' => (float) ($p->pivot->monto_relacionado ?? 0),
-                            'cedula_rif' => $p->cedula_rif
+                            'cedula_rif' => $p->cedula_rif,
+                            'banco' => $p->pivot->banco ?? $p->banco ?? '',
+                            'numero_cuenta' => $p->pivot->numero_cuenta ?? $p->numero_cuenta ?? '',
                         ];
                     })->toArray(),
                     'header_img' => $memorandum->header_img,
@@ -111,6 +115,8 @@ class CreateMemoService
     {
         $nombre = trim((string) ($prov['nombre'] ?? ''));
         $rif = strtoupper(preg_replace('/\s+/', '', trim((string) ($prov['cedula_rif'] ?? ''))) ?? '');
+        $banco = trim((string) ($prov['banco'] ?? ''));
+        $numeroCuenta = trim((string) ($prov['numero_cuenta'] ?? ''));
 
         if ($nombre === '' && $rif === '') {
             return null;
@@ -127,17 +133,32 @@ class CreateMemoService
                 ->first();
 
             if ($existente) {
+                $updates = [];
+                if ($banco !== '' && $existente->banco !== $banco) {
+                    $updates['banco'] = $banco;
+                }
+                if ($numeroCuenta !== '' && $existente->numero_cuenta !== $numeroCuenta) {
+                    $updates['numero_cuenta'] = $numeroCuenta;
+                }
+                if (!empty($updates)) {
+                    $existente->update($updates);
+                }
+
                 return $existente;
             }
 
             return Proveedor::create([
                 'nombre' => $nombre !== '' ? $nombre : $rif,
                 'cedula_rif' => $rif,
+                'banco' => $banco !== '' ? $banco : null,
+                'numero_cuenta' => $numeroCuenta !== '' ? $numeroCuenta : null,
             ]);
         }
 
         return Proveedor::create([
             'nombre' => $nombre,
+            'banco' => $banco !== '' ? $banco : null,
+            'numero_cuenta' => $numeroCuenta !== '' ? $numeroCuenta : null,
         ]);
     }
 
@@ -200,9 +221,14 @@ class CreateMemoService
                         $proveedor = self::resolveProveedor($prov);
 
                         if ($proveedor) {
-                            // Vincular en la tabla pivote con el monto
+                            $bancoProv = trim((string) ($prov['banco'] ?? ''));
+                            $cuentaProv = trim((string) ($prov['numero_cuenta'] ?? ''));
+
+                            // Vincular en la tabla pivote con el monto y datos bancarios
                             $memorandum->proveedores()->attach($proveedor->id, [
-                                'monto_relacionado' => (float) ($prov['monto'] ?? 0)
+                                'monto_relacionado' => (float) ($prov['monto'] ?? 0),
+                                'banco' => $bancoProv !== '' ? $bancoProv : $proveedor->banco,
+                                'numero_cuenta' => $cuentaProv !== '' ? $cuentaProv : $proveedor->numero_cuenta,
                             ]);
                         }
                     }
@@ -265,7 +291,9 @@ class CreateMemoService
                         return [
                             'nombre' => $p->nombre,
                             'monto' => (float) ($p->pivot->monto_relacionado ?? 0),
-                            'cedula_rif' => $p->cedula_rif
+                            'cedula_rif' => $p->cedula_rif,
+                            'banco' => $p->pivot->banco ?? $p->banco ?? '',
+                            'numero_cuenta' => $p->pivot->numero_cuenta ?? $p->numero_cuenta ?? '',
                         ];
                     })->toArray(),
                     'total' => (float) $memo->proveedores->sum('pivot.monto_relacionado')
@@ -327,8 +355,13 @@ class CreateMemoService
                         $proveedor = self::resolveProveedor($prov);
 
                         if ($proveedor) {
+                            $bancoProv = trim((string) ($prov['banco'] ?? ''));
+                            $cuentaProv = trim((string) ($prov['numero_cuenta'] ?? ''));
+
                             $memorandum->proveedores()->attach($proveedor->id, [
-                                'monto_relacionado' => (float) ($prov['monto'] ?? 0)
+                                'monto_relacionado' => (float) ($prov['monto'] ?? 0),
+                                'banco' => $bancoProv !== '' ? $bancoProv : $proveedor->banco,
+                                'numero_cuenta' => $cuentaProv !== '' ? $cuentaProv : $proveedor->numero_cuenta,
                             ]);
                         }
                     }

@@ -123,7 +123,9 @@ const createMemoFromPDC = async () => {
                 proveedores: providers.map(p => ({
                     nombre: p.nombre,
                     monto: p.pivot?.monto_relacionado || p.monto || 0,
-                    cedula_rif: p.rif
+                    cedula_rif: p.rif,
+                    banco: p.banco || '',
+                    numero_cuenta: p.numero_cuenta || ''
                 }))
             },
             cuerpo_final: 'Agradeciendo la receptividad que tenga a bien dispensar a la presente, en girar la instrucción correspondiente a fin de realizar el trámite de orden de pago, quedo de usted.',
