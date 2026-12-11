@@ -39,7 +39,7 @@ class BuscarProveedoresService
             })
             ->orderBy('nombre')
             ->limit(10)
-            ->get(['id', 'nombre', 'cedula_rif', 'telefono']);
+            ->get(['id', 'nombre', 'cedula_rif', 'telefono', 'banco', 'numero_cuenta']);
 
         return response()->json([
             'success' => true,

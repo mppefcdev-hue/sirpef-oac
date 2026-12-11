@@ -116,7 +116,9 @@ class ShowCasosService {
                             return [
                                 'nombre' => $p->nombre,
                                 'rif' => $p->cedula_rif,
-                                'monto' => (float)($p->pivot->monto_relacionado ?? 0)
+                                'monto' => (float)($p->pivot->monto_relacionado ?? 0),
+                                'banco' => $p->pivot->banco ?? $p->banco ?? '',
+                                'numero_cuenta' => $p->pivot->numero_cuenta ?? $p->numero_cuenta ?? '',
                             ];
                         }) ?? [],
                         'header_img' => $registro->puntoCuenta->memorandum->header_img,
@@ -130,13 +132,17 @@ class ShowCasosService {
                     return [
                         'nombre' => $proveedor->nombre,
                         'cedula_rif' => $proveedor->cedula_rif ?? '',
-                        'monto' => (float)($proveedor->pivot->monto_relacionado ?? 0)
+                        'monto' => (float)($proveedor->pivot->monto_relacionado ?? 0),
+                        'banco' => $proveedor->pivot->banco ?? $proveedor->banco ?? '',
+                        'numero_cuenta' => $proveedor->pivot->numero_cuenta ?? $proveedor->numero_cuenta ?? '',
                     ];
                 })->toArray() : (optional($registro->puntoCuenta?->memorandum?->proveedores)->map(function($proveedor) {
                     return [
                         'nombre' => $proveedor->nombre,
                         'cedula_rif' => $proveedor->cedula_rif,
-                        'monto' => (float)($proveedor->pivot->monto_relacionado ?? 0)
+                        'monto' => (float)($proveedor->pivot->monto_relacionado ?? 0),
+                        'banco' => $proveedor->pivot->banco ?? $proveedor->banco ?? '',
+                        'numero_cuenta' => $proveedor->pivot->numero_cuenta ?? $proveedor->numero_cuenta ?? '',
                     ];
                 })?->toArray() ?? []),
 

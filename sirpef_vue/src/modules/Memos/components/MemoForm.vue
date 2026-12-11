@@ -179,14 +179,42 @@
             </div>
 
             <div class="grid grid-cols-1 gap-3">
-              <div>
-                <label class="form-label">Nombre del proveedor</label>
-                <input
-                  v-model="form.tabla.proveedores[index].nombre"
-                  :disabled="!nombreHabilitado[index]"
-                  :placeholder="nombreHabilitado[index] ? 'Nombre del proveedor' : 'Escriba un RIF nuevo para habilitar'"
-                  class="form-input"
-                />
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div>
+                  <label class="form-label">Nombre del proveedor</label>
+                  <input
+                    v-model="form.tabla.proveedores[index].nombre"
+                    :disabled="!nombreHabilitado[index]"
+                    :placeholder="nombreHabilitado[index] ? 'Nombre del proveedor' : 'Escriba un RIF nuevo para habilitar'"
+                    class="form-input"
+                  />
+                </div>
+                <div>
+                  <label class="form-label">Banco</label>
+                  <select
+                    v-model="form.tabla.proveedores[index].banco"
+                    class="form-input"
+                  >
+                    <option value="">Seleccione un banco...</option>
+                    <option
+                      v-if="form.tabla.proveedores[index].banco && !bancosVenezuela.includes(form.tabla.proveedores[index].banco)"
+                      :value="form.tabla.proveedores[index].banco"
+                    >
+                      {{ form.tabla.proveedores[index].banco }}
+                    </option>
+                    <option v-for="banco in bancosVenezuela" :key="banco" :value="banco">
+                      {{ banco }}
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label">N° de cuenta</label>
+                  <input
+                    v-model="form.tabla.proveedores[index].numero_cuenta"
+                    placeholder="Ej: 0102-0000-00-0000000000"
+                    class="form-input"
+                  />
+                </div>
               </div>
               <div>
                 <label class="form-label">Monto (Bs.)</label>
@@ -370,6 +398,8 @@ const onRifInput = (index: number) => {
     proveedorSeleccionado.value[index] = null;
     if (props.form?.tabla?.proveedores?.[index]) {
       props.form.tabla.proveedores[index].nombre = '';
+      props.form.tabla.proveedores[index].banco = '';
+      props.form.tabla.proveedores[index].numero_cuenta = '';
     }
   }
 
@@ -415,6 +445,8 @@ const seleccionarProveedor = (index: number, prov: any) => {
 
   props.form.tabla.proveedores[index].cedula_rif = prov.cedula_rif;
   props.form.tabla.proveedores[index].nombre = prov.nombre;
+  props.form.tabla.proveedores[index].banco = prov.banco || '';
+  props.form.tabla.proveedores[index].numero_cuenta = prov.numero_cuenta || '';
   proveedorSeleccionado.value[index] = prov.id;
   nombreHabilitado.value[index] = false;
   dropdownAbierto.value[index] = false;
@@ -430,7 +462,7 @@ const addProveedor = () => {
   if (!props.form.tabla.proveedores) {
     props.form.tabla.proveedores = [];
   }
-  props.form.tabla.proveedores.push({ nombre: '', monto: 0, cedula_rif: '' });
+  props.form.tabla.proveedores.push({ nombre: '', monto: 0, cedula_rif: '', banco: '', numero_cuenta: '' });
 };
 
 const removeProveedor = (index) => {
@@ -469,11 +501,17 @@ const buscarPuntoCuenta = async (numero) => {
       props.form.tabla.monto = pc.monto;
 
       if (pc.proveedores && pc.proveedores.length > 0) {
-        props.form.tabla.proveedores = pc.proveedores.map(p => ({ nombre: p.nombre, monto: parseFloat(p.monto) || 0, cedula_rif: p.cedula_rif || '' }));
+        props.form.tabla.proveedores = pc.proveedores.map(p => ({
+          nombre: p.nombre,
+          monto: parseFloat(p.monto) || 0,
+          cedula_rif: p.cedula_rif || '',
+          banco: p.banco || '',
+          numero_cuenta: p.numero_cuenta || ''
+        }));
       } else if (pc.monto || pc.proveedor) {
-        props.form.tabla.proveedores = [{ nombre: pc.proveedor || '', monto: parseFloat(pc.monto) || 0, cedula_rif: '' }];
+        props.form.tabla.proveedores = [{ nombre: pc.proveedor || '', monto: parseFloat(pc.monto) || 0, cedula_rif: '', banco: '', numero_cuenta: '' }];
       } else {
-        props.form.tabla.proveedores = [{ nombre: '', monto: 0, cedula_rif: '' }];
+        props.form.tabla.proveedores = [{ nombre: '', monto: 0, cedula_rif: '', banco: '', numero_cuenta: '' }];
       }
 
       if (pc.asunto) {
@@ -499,7 +537,13 @@ const buscarPuntoCuenta = async (numero) => {
             fecha: pc.existing_memo.fecha,
             monto: pc.existing_memo.monto,
             total: pc.existing_memo.monto,
-            proveedores: pc.existing_memo.proveedores.map(p => ({ nombre: p.nombre, monto: parseFloat(p.monto) || 0, cedula_rif: p.cedula_rif })),
+            proveedores: pc.existing_memo.proveedores.map(p => ({
+              nombre: p.nombre,
+              monto: parseFloat(p.monto) || 0,
+              cedula_rif: p.cedula_rif,
+              banco: p.banco || '',
+              numero_cuenta: p.numero_cuenta || ''
+            })),
           }
         });
       }
@@ -529,7 +573,7 @@ watch(() => props.form.tabla.monto, (newVal) => {
 
 onMounted(() => {
   if (!props.form.tabla.proveedores || props.form.tabla.proveedores.length === 0) {
-    props.form.tabla.proveedores = [{ nombre: '', monto: 0, cedula_rif: '' }];
+    props.form.tabla.proveedores = [{ nombre: '', monto: 0, cedula_rif: '', banco: '', numero_cuenta: '' }];
   }
 
   if (route.query.numero) {
@@ -539,6 +583,35 @@ onMounted(() => {
 });
 
 const activeTab = ref('info');
+
+const bancosVenezuela = [
+  'Banco de Venezuela',
+  'Banesco',
+  'Banco Mercantil',
+  'BBVA Provincial',
+  'Banco Nacional de Crédito (BNC)',
+  'Banco del Tesoro',
+  'Banco Digital de los Trabajadores',
+  'Banco Bicentenario',
+  'Bancamiga',
+  'Banplus',
+  'Bancaribe',
+  'Banco Exterior',
+  'Banco Fondo Común (BFC)',
+  'Banco Venezolano de Crédito',
+  'Banco Plaza',
+  'Banco Caroní',
+  'Banco Sofitasa',
+  'Banco Activo',
+  '100% Banco',
+  'Bancrecer',
+  'DelSur Banco Universal',
+  'Mi Banco',
+  'Bangente',
+  'BANFANB',
+  'Banco Agrícola de Venezuela',
+  'Banco Central de Venezuela (BCV)',
+];
 
 const personasPara = [
   { nombre: 'TAVIANA ELAINE ALQUINZONES FERNÁNDEZ', cargo: 'Directora General (E) de la Oficina de Gestión Administrativa' },

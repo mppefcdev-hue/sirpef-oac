@@ -17,6 +17,8 @@ class PagoProveedor extends Model
         'memorandum_id',
         'proveedor_id',
         'monto_relacionado',
+        'banco',
+        'numero_cuenta',
     ];
 
     public function pago()

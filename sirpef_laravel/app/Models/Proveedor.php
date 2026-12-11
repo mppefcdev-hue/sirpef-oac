@@ -15,6 +15,8 @@ class Proveedor extends Model
         'cedula_rif',
         'nombre',
         'telefono',
+        'banco',
+        'numero_cuenta',
     ];
 
     public function pagosRelacionados()
