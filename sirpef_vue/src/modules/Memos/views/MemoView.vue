@@ -104,7 +104,7 @@ const memoData = ref({
     solicitante: '',
     ci: '',
     monto: '',
-    proveedores: [{ nombre: '', monto: 0, cedula_rif: '' }],
+    proveedores: [{ nombre: '', monto: 0, cedula_rif: '', banco: '', numero_cuenta: '' }],
     total: ''
   },
   cuerpo_final: 'Agradeciendo la receptividad que tenga a bien dispensar a la presente, en girar la instrucción correspondiente a fin de realizar el trámite de orden de pago, quedo de usted.',
@@ -140,7 +140,9 @@ const saveMemo = async () => {
       proveedores: memoData.value.tabla.proveedores.map(p => ({
         nombre: p.nombre,
         monto: p.monto,
-        cedula_rif: p.cedula_rif
+        cedula_rif: p.cedula_rif,
+        banco: p.banco || '',
+        numero_cuenta: p.numero_cuenta || ''
       })),
       header_img: memoData.value.header_img || null,
       footer_img: memoData.value.footer_img || null,
@@ -202,7 +204,18 @@ onMounted(() => {
       // Mapear campos que vienen en 'tabla' si es necesario
       de_nombre: parsed.de_nombre || parsed.de,
       para_nombre: parsed.para_nombre || parsed.para,
-      motivo: parsed.motivo || parsed.cuerpo
+      motivo: parsed.motivo || parsed.cuerpo,
+      tabla: {
+        ...memoData.value.tabla,
+        ...(parsed.tabla || {}),
+        proveedores: (parsed.tabla?.proveedores || [{ nombre: '', monto: 0, cedula_rif: '', banco: '', numero_cuenta: '' }]).map(p => ({
+          nombre: p.nombre || '',
+          monto: parseFloat(p.monto) || 0,
+          cedula_rif: p.cedula_rif || '',
+          banco: p.banco || '',
+          numero_cuenta: p.numero_cuenta || ''
+        }))
+      }
     };
     localStorage.removeItem('editing_memo');
   }
